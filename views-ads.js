@@ -9,6 +9,14 @@ const GOAL_OPTIONS = [
 const COUNTRIES = ['مصر', 'السعودية', 'الإمارات', 'الأردن', 'المغرب', 'الجزائر', 'تونس', 'الكويت', 'قطر', 'أخرى'];
 const LANGUAGES = ['العربية', 'الإنجليزية', 'الفرنسية'];
 const AGES = ['18-24', '25-34', '35-44', '45-54', '55+', 'كل الأعمار'];
+function ageLabel(a) {
+  const s = String(a || '');
+  const m = s.match(/^(\d+)-(\d+)$/);
+  if (m) return 'من ' + m[1] + ' لـ ' + m[2] + ' سنة';
+  const p = s.match(/^(\d+)\+$/);
+  if (p) return p[1] + ' سنة أو أكثر';
+  return s;
+}
 const INTERESTS = ['تقنية', 'تعليم', 'رياضة', 'ترفيه', 'أعمال', 'سفر', 'أكل وطبخ', 'سيارات', 'صحة', 'ألعاب'];
 
 const STATUS_LABELS = {
@@ -432,9 +440,9 @@ function campaignDetailPage({ user, campaign, rows, totals, days }) {
         <div class="panel-head"><h2>إعدادات الحملة</h2></div>
         <div class="review review-plain">
           <div class="review-row"><span class="review-label">الميزانية اليومية</span><span class="review-value">${V.egp(campaign.daily_budget_piastres)}</span></div>
-          <div class="review-row"><span class="review-label">المدة</span><span class="review-value">${V.esc(String(campaign.start_date).slice(0, 10))} → ${campaign.end_date ? V.esc(String(campaign.end_date).slice(0, 10)) : 'مفتوحة'}</span></div>
+          <div class="review-row"><span class="review-label">المدة</span><span class="review-value">${V.esc(V.fmtDate(campaign.start_date))} ← ${campaign.end_date ? V.esc(V.fmtDate(campaign.end_date)) : 'مفتوحة'}</span></div>
           <div class="review-row"><span class="review-label">الحد الأقصى للتكلفة</span><span class="review-value">${campaign.max_cpa_piastres ? V.egp(campaign.max_cpa_piastres) : '—'}</span></div>
-          <div class="review-row"><span class="review-label">الاستهداف</span><span class="review-value">${V.esc([campaign.country, campaign.language, campaign.age_range].filter(Boolean).join(' · ') || '—')}</span></div>
+          <div class="review-row"><span class="review-label">الاستهداف</span><span class="review-value">${V.esc([campaign.country, campaign.language, ageLabel(campaign.age_range)].filter(Boolean).join(' · ') || '—')}</span></div>
           <div class="review-row"><span class="review-label">الاهتمامات</span><span class="review-value">${V.esc(campaign.interests || '—')}</span></div>
           <div class="review-row"><span class="review-label">الإعلان</span><span class="review-value">${V.esc(campaign.ad_title || '')}<div class="muted small" dir="ltr">${V.esc(campaign.ad_url || '')}</div></span></div>
         </div>
