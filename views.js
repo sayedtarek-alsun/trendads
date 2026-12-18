@@ -323,7 +323,7 @@ function authPage({ mode, user, error, values, info }) {
         isRegister
           ? `<label class="field">
         <span class="field-label">الاسم بالكامل</span>
-        <input class="input" name="name" value="${esc(v.name || '')}" required autocomplete="name" placeholder="مثال: سيد طارق">
+        <input class="input" name="name" value="${esc(v.name || '')}" required autocomplete="name" placeholder="مثال: محمد أحمد">
       </label>
       <label class="field">
         <span class="field-label">رقم الموبايل</span>
