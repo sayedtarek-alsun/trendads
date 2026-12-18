@@ -58,7 +58,7 @@ function nav(user, active) {
   const a = (href, label, key) =>
     `<a class="nav-link${active === key ? ' is-active' : ''}" href="${href}">${label}</a>`;
   const right = user
-    ? `<a class="nav-link" href="/dashboard">لوحة التحكم</a>
+    ? `<a class="nav-link" href="${user.role === 'admin' ? '/admin' : '/dashboard'}">${user.role === 'admin' ? 'لوحة الإدارة' : 'لوحة التحكم'}</a>
        <form class="inline" method="post" action="/logout"><button class="btn btn-ghost btn-sm" type="submit">تسجيل خروج</button></form>`
     : `<a class="nav-link" href="/login">تسجيل الدخول</a>
        <a class="btn btn-primary btn-sm" href="/register">ابدأ الآن</a>`;
@@ -760,7 +760,6 @@ function adminPage({ user, stats, publishers, sites, withdrawals }) {
   <div class="wrap">
     <div class="dash-head">
       <div><h1>لوحة الإدارة</h1><p class="muted">إدارة ناشري ${BRAND}</p></div>
-      <form class="inline" method="post" action="/logout"><button class="btn btn-ghost btn-sm" type="submit">تسجيل خروج</button></form>
     </div>
     <div class="stats">
       ${statCard('الناشرين', num(stats.publishers))}
