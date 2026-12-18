@@ -64,7 +64,7 @@ function nav(user, active) {
        <a class="btn btn-primary btn-sm" href="/register">ابدأ الآن</a>`;
   return `<header class="topbar">
   <div class="wrap topbar-inner">
-    ${brand(34)}<span class="beta-pill">بيتا</span>
+    ${brand(34)}
     <nav class="nav">
       ${user ? '' : a('/#how', 'إزاي بيشتغل', 'how')}
       ${user ? '' : a('/#features', 'المميزات', 'features')}
@@ -99,7 +99,7 @@ function footer() {
   </div>
   <div class="wrap footer-bottom">
     <span class="muted small">© ${new Date().getFullYear()} ${BRAND}. كل الحقوق محفوظة.</span>
-    <span class="muted small">نسخة تجريبية (بيتا) — مفيش مخزون إعلاني أو مدفوعات فعلية لسه · الأرقام بالجنيه المصري</span>
+    <span class="muted small">الأرقام بالجنيه المصري (ج.م)</span>
   </div>
 </footer>`;
 }
@@ -114,7 +114,7 @@ function layout({ title, user, body, active, bare }) {
 <meta name="description" content="TrendAds — منصة إعلانات للناشرين: سجّل موقعك، اعرض إعلانات مناسبة لمحتواك، واستلم أرباحك بالجنيه المصري.">
 <meta name="theme-color" content="#0F1B2D">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/styles.css?v=7">
+<link rel="stylesheet" href="/styles.css?v=8">
 </head>
 <body class="${bare ? 'bare' : ''}">
 ${bare ? '' : nav(user, active)}
@@ -142,7 +142,7 @@ function homePage(user) {
   ];
   const faqs = [
     ['هل التسجيل مجاني؟', 'أيوه، التسجيل مجاني بالكامل ومحتاجش كارت بنكي ولا أي دفع. بتسجّل بإيميل وباسورد وخلاص.'],
-    ['إمتى أقدر أسحب أرباحي؟', 'صفحة السحب شغالة وبتسجل الطلب من 500 ج.م، لكن التحويل الفعلي مش مفعّل في البيتا. لما نفعّل المدفوعات هنبلغ الناشرين المسجلين.'],
+    ['إمتى أقدر أسحب أرباحي؟', 'صفحة السحب شغالة وبتسجل الطلب من 500 ج.م، لكن التحويل الفعلي مش مفعّل حاليًا. لما نفعّل المدفوعات هنبلغ الناشرين المسجلين.'],
     ['محتاج كارت فيزا أو ماستر كارد؟', 'لأ، ولا للتسجيل ولا لاستخدام المنصة. طرق الاستلام المتاحة فودافون كاش أو انستاباي أو تحويل بنكي.'],
     ['إيه المواقع اللي مش مسموح بيها؟', 'ممنوع المحتوى المخالف للقانون، المواقع اللي بتنشر محتوى مسروق، صفحات النقر الوهمي، وأي محتوى للكبار أو مخدرات أو أسلحة.'],
     ['بتاخدوا عمولة قد إيه؟', 'النسبة لسه مش نهائية، وهتتحدد في شروط الخدمة قبل الإطلاق. أي نسبة هتكون ظاهرة في تقرير الأرباح قبل ما تشترك.'],
@@ -150,13 +150,12 @@ function homePage(user) {
 
   const body = `
 <main>
-  <div class="beta-bar">نسخة تجريبية (بيتا): بنجرّب تسجيل الناشرين وإدارة المواقع ولوحة الأرباح. لسه مفيش مخزون إعلاني ولا مدفوعات فعلية.</div>
   <section class="hero">
     <div class="wrap hero-inner">
       <div class="hero-copy">
-        <span class="pill">منصة إعلانات للناشرين · نسخة تجريبية</span>
+        <span class="pill">منصة إعلانات للناشرين</span>
         <h1>سجّل موقعك<br>وجهّز حسابك كناشر</h1>
-        <p class="lead">النسخة التجريبية من ${BRAND} بتفتح لك تسجيل ناشر حقيقي: ضيف موقعك، أكّد ملكيته، وتابع أرباحك وطلبات السحب من لوحة واحدة. من غير كارت، وكل حاجة بالعربي.</p>
+        <p class="lead">${BRAND} بتفتح لك تسجيل ناشر حقيقي: ضيف موقعك، أكّد ملكيته، وتابع أرباحك وطلبات السحب من لوحة واحدة. من غير كارت، وكل حاجة بالعربي.</p>
         <div class="hero-actions">
           <a class="btn btn-primary btn-lg" href="/register">سجّل كناشر</a>
           <a class="btn btn-ghost btn-lg" href="#how">إزاي بيشتغل؟</a>
@@ -234,7 +233,7 @@ function homePage(user) {
     <div class="wrap calc-wrap">
       <div class="calc-copy">
         <h2 class="section-title">حاسبة تقديرية (خطة)</h2>
-        <p class="section-sub">الأرقام دي توضيح للخطة اللي بنشتغل عليها، مش وعد بدخل. لسه مفيش مخزون إعلاني ولا مدفوعات فعلية في البيتا.</p>
+        <p class="section-sub">الأرقام دي توضيح للخطة اللي بنشتغل عليها، مش وعد بدخل. المخزون الإعلاني والمدفوعات لسه مش مفعّلين.</p>
         <ul class="check-list">
           <li>السعر لكل ألف ظهور (CPM) هيتحدد مع أول مخزون إعلاني</li>
           <li>نسبة الناشر هتتحدد في شروط الخدمة قبل الإطلاق</li>
@@ -275,9 +274,9 @@ function homePage(user) {
 
   <section class="cta-band">
     <div class="wrap cta-inner">
-      <h2>جرّب النسخة التجريبية</h2>
+      <h2>ابدأ دلوقتي</h2>
       <p>سجّل حساب ناشر، ضيف موقعك، وشوف لوحة الأرباح بتشتغل إزاي.</p>
-      <a class="btn btn-light btn-lg" href="/register">سجّل ناشر (بيتا)</a>
+      <a class="btn btn-light btn-lg" href="/register">سجّل كناشر</a>
     </div>
   </section>
 </main>
@@ -677,7 +676,7 @@ function withdrawPage({ user, balance, history, error, ok }) {
             <input class="input" name="account" placeholder="01xxxxxxxxx أو IBAN" required dir="ltr">
           </label>
           <button class="btn btn-primary btn-block" type="submit">أرسل طلب السحب</button>
-          <p class="muted small">الطلب بيتراجع يدويًا. التحويل الفعلي مش مفعّل في البيتا — لو فيه مشكلة بنبلغك على إيميل حسابك.</p>
+          <p class="muted small">الطلب بيتراجع يدويًا. التحويل الفعلي مش مفعّل حاليًا — لو فيه مشكلة بنبلغك على إيميل حسابك.</p>
         </form>`
             : `<div class="empty"><h3>الرصيد لسه مش كفاية</h3><p>محتاج رصيد ${egp(MIN_WITHDRAW_PIASTRES)} على الأقل عشان تطلب سحب. رصيدك الحالي ${egp(balance)}.</p></div>`
         }
