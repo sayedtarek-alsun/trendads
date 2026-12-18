@@ -6,6 +6,7 @@ const cookieSession = require('cookie-session');
 const bcrypt = require('bcryptjs');
 const { q, initDb, seedAdmin } = require('./db');
 const V = require('./views');
+const A = require('./views-ads');
 
 const app = express();
 const PORT = process.env.PORT || 10000;
@@ -509,6 +510,128 @@ app.post(
   })
 );
 
+
+/* ---------- advertiser side ---------- */
+
+function requireLogin(req, res, next) {
+  if (!req.user) return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
+  next();
+}
+
+app.get('/advertise', (req, res) => res.send(A.adStartPage({ user: req.user })));
+
+app.get('/advertise/register', (req, res) => {
+  if (req.user) return res.redirect('/advertise/new');
+  res.send(A.advertiserRegisterPage({}));
+});
+
+app.post(
+  '/advertise/register',
+  ah(async (req, res) => {
+    const name = String(req.body.name || '').trim();
+    const email = String(req.body.email || '').trim().toLowerCase();
+    const password = String(req.body.password || '');
+    const password2 = String(req.body.password2 || '');
+    const fail = (m) => res.status(400).send(A.advertiserRegisterPage({ error: m, values: { name, email } }));
+    if (name.length < 2) return fail('اكتب اسمك بالكامل.');
+    if (!EMAIL_RE.test(email)) return fail('الإيميل مش صحيح.');
+    if (password.length < 8) return fail('الباسورد لازم 8 حروف أو أرقام على الأقل.');
+    if (password !== password2) return fail('الباسورد مش متطابق.');
+    const exists = await q('SELECT 1 FROM users WHERE email = $1', [email]);
+    if (exists.rowCount) return fail('الإيميل ده مسجل بالفعل. جرّب تسجيل الدخول.');
+    const hash = await bcrypt.hash(password, 10);
+    const r = await q(
+      "INSERT INTO users (name, email, password_hash, role) VALUES ($1,$2,$3,'advertiser') RETURNING id",
+      [name, email, hash]
+    );
+    req.session.uid = r.rows[0].id;
+    res.redirect('/advertise/new');
+  })
+);
+
+app.get('/advertise/new', requireLogin, (req, res) => {
+  res.send(A.campaignWizardPage({ user: req.user, startStep: 0 }));
+});
+
+app.post(
+  '/advertise/new',
+  requireLogin,
+  ah(async (req, res) => {
+    const b = req.body;
+    const goal = String(b.goal || '');
+    const campaign_name = String(b.campaign_name || '').trim().slice(0, 120);
+    const daily_budget = Math.round(Number(b.daily_budget || 0) * 100);
+    const start_date = String(b.start_date || '').trim();
+    const end_date = String(b.end_date || '').trim();
+    const max_cpa = b.max_cpa ? Math.round(Number(b.max_cpa) * 100) : null;
+    const country = String(b.country || '').trim().slice(0, 60);
+    const language = String(b.language || '').trim().slice(0, 40);
+    const age_range = String(b.age_range || '').trim().slice(0, 20);
+    const interests = [].concat(b.interests || []).map((i) => String(i).slice(0, 40)).join(', ');
+    const ad_title = String(b.ad_title || '').trim().slice(0, 60);
+    const ad_description = String(b.ad_desc || '').trim().slice(0, 120);
+    const ad_url = String(b.ad_url || '').trim().slice(0, 300);
+    const values = Object.assign({}, b, { interests: [].concat(b.interests || []) });
+    const fail = (m, step) =>
+      res.status(400).send(A.campaignWizardPage({ user: req.user, error: m, values, startStep: typeof step === 'number' ? step : 4 }));
+
+    if (!['video_views', 'channel_subs', 'site_visits'].includes(goal)) return fail('اختار هدف الحملة.', 0);
+    if (campaign_name.length < 2) return fail('اكتب اسم الحملة.', 1);
+    if (!(daily_budget >= 5000)) return fail('أقل ميزانية يومية 50 ج.م.', 1);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(start_date)) return fail('اختار تاريخ بداية صحيح.', 1);
+    if (end_date && !/^\d{4}-\d{2}-\d{2}$/.test(end_date)) return fail('تاريخ النهاية مش صحيح.', 1);
+    if (end_date && end_date < start_date) return fail('تاريخ النهاية لازم يكون بعد البداية.', 1);
+    if (!ad_title) return fail('اكتب عنوان الإعلان.', 3);
+    if (!ad_description) return fail('اكتب وصف الإعلان.', 3);
+    if (!/^https?:\/\/\S+$/.test(ad_url)) return fail('اللينك لازم يبدأ بـ http:// أو https://', 3);
+    if (!b.terms) return fail('لازم توافق على إرسال الحملة للمراجعة.', 4);
+
+    await q(
+      `INSERT INTO campaigns (user_id, name, goal, daily_budget_piastres, start_date, end_date, max_cpa_piastres,
+        country, language, age_range, interests, ad_title, ad_description, ad_url, status)
+       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,'pending_review')`,
+      [req.user.id, campaign_name, goal, daily_budget, start_date, end_date || null, max_cpa,
+       country || null, language || null, age_range || null, interests || null, ad_title, ad_description, ad_url]
+    );
+    res.redirect('/advertise/dashboard?created=1');
+  })
+);
+
+app.get(
+  '/advertise/dashboard',
+  requireLogin,
+  ah(async (req, res) => {
+    const campaigns = (
+      await q(
+        `SELECT c.*,
+                COALESCE(SUM(d.impressions),0)::bigint AS impressions,
+                COALESCE(SUM(d.clicks),0)::bigint AS clicks,
+                COALESCE(SUM(d.cost_piastres),0)::bigint AS cost_piastres
+         FROM campaigns c LEFT JOIN campaign_daily d ON d.campaign_id = c.id
+         WHERE c.user_id = $1
+         GROUP BY c.id ORDER BY c.created_at DESC LIMIT 100`,
+        [req.user.id]
+      )
+    ).rows;
+    const totals = campaigns.reduce(
+      (acc, c) => ({
+        impressions: acc.impressions + Number(c.impressions),
+        clicks: acc.clicks + Number(c.clicks),
+        cost: acc.cost + Number(c.cost_piastres),
+      }),
+      { impressions: 0, clicks: 0, cost: 0 }
+    );
+    const days = [];
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date();
+      d.setUTCHours(12, 0, 0, 0);
+      d.setUTCDate(d.getUTCDate() - i);
+      days.push({ day: d.toISOString().slice(0, 10), cost_piastres: 0 });
+    }
+    res.send(A.advertiserDashboardPage({ user: req.user, campaigns, totals, days }));
+  })
+);
+
 /* ---------- admin ---------- */
 
 app.get('/admin/login', (req, res) => {
@@ -552,8 +675,15 @@ app.get(
                ORDER BY CASE WHEN w.status = 'pending' THEN 0 ELSE 1 END, w.created_at DESC LIMIT 200`)
     ).rows;
 
+    const campaigns = (
+      await q(`SELECT c.*, u.name AS owner_name, u.email AS owner_email
+               FROM campaigns c JOIN users u ON u.id = c.user_id
+               ORDER BY CASE WHEN c.status = 'pending_review' THEN 0 ELSE 1 END, c.created_at DESC LIMIT 200`)
+    ).rows;
+
     res.send(
       V.adminPage({
+        campaignsHtml: A.campaignsPanel(campaigns),
         user: req.user,
         stats: {
           publishers: Number(stats.publishers),
@@ -589,6 +719,18 @@ app.post(
       "UPDATE users SET status = CASE WHEN status = 'active' THEN 'suspended' ELSE 'active' END WHERE id = $1 AND role = 'publisher'",
       [req.params.id]
     );
+    res.redirect('/admin');
+  })
+);
+
+app.post(
+  '/admin/campaigns/:id/:action',
+  requireAdmin,
+  ah(async (req, res) => {
+    const map = { approve: 'active', pause: 'paused', reject: 'rejected' };
+    const status = map[req.params.action];
+    if (!status) return res.status(400).send('bad action');
+    await q('UPDATE campaigns SET status = $1 WHERE id = $2', [status, req.params.id]);
     res.redirect('/admin');
   })
 );

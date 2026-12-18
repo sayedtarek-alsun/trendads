@@ -114,7 +114,7 @@ function layout({ title, user, body, active, bare }) {
 <meta name="description" content="TrendAds — منصة إعلانات للناشرين: سجّل موقعك، اعرض إعلانات مناسبة لمحتواك، واستلم أرباحك بالجنيه المصري.">
 <meta name="theme-color" content="#0F1B2D">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/styles.css?v=8">
+<link rel="stylesheet" href="/styles.css?v=9">
 </head>
 <body class="${bare ? 'bare' : ''}">
 ${bare ? '' : nav(user, active)}
@@ -701,7 +701,7 @@ function methodLabel(m) {
 
 /* ---------------- admin ---------------- */
 
-function adminPage({ user, stats, publishers, sites, withdrawals }) {
+function adminPage({ user, stats, publishers, sites, withdrawals, campaignsHtml }) {
   const wRows = withdrawals.length
     ? withdrawals
         .map(
@@ -799,8 +799,8 @@ function adminPage({ user, stats, publishers, sites, withdrawals }) {
           : `<div class="empty"><h3>مفيش مواقع</h3><p>لسه مفيش مواقع مضافة.</p></div>`
       }
     </section>
+    ${campaignsHtml || ''}
   </div>
-  <p class="wiz-foot">TrendAds — منصة إعلانات للناشرين مستقلة. التسجيل مجاني ومحتاجش كارت بنكي.</p>
 </main>`;
   return layout({ title: 'لوحة الإدارة', user, body });
 }

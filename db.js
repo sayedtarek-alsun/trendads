@@ -70,6 +70,40 @@ ALTER TABLE users ADD COLUMN IF NOT EXISTS monthly_visits TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS country TEXT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS goal_piastres BIGINT;
 ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_method TEXT;
+
+CREATE TABLE IF NOT EXISTS campaigns (
+  id SERIAL PRIMARY KEY,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  name TEXT NOT NULL,
+  goal TEXT NOT NULL,
+  daily_budget_piastres BIGINT NOT NULL DEFAULT 0,
+  start_date DATE,
+  end_date DATE,
+  max_cpa_piastres BIGINT,
+  country TEXT,
+  language TEXT,
+  age_range TEXT,
+  interests TEXT,
+  ad_title TEXT,
+  ad_description TEXT,
+  ad_url TEXT,
+  status TEXT NOT NULL DEFAULT 'pending_review',
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE IF NOT EXISTS campaign_daily (
+  id SERIAL PRIMARY KEY,
+  campaign_id INTEGER NOT NULL REFERENCES campaigns(id) ON DELETE CASCADE,
+  day DATE NOT NULL,
+  impressions INTEGER NOT NULL DEFAULT 0,
+  clicks INTEGER NOT NULL DEFAULT 0,
+  cost_piastres BIGINT NOT NULL DEFAULT 0,
+  UNIQUE (campaign_id, day)
+);
+
+CREATE INDEX IF NOT EXISTS campaigns_user_idx ON campaigns(user_id);
+CREATE INDEX IF NOT EXISTS campaign_daily_idx ON campaign_daily(campaign_id, day);
+
 `;
 
 async function initDb() {

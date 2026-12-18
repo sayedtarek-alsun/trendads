@@ -383,3 +383,21 @@ body.bare {
 .wiz-main .progress-fill { flex: 0 0 auto; }
 .beta-pill { display:inline-block; margin-inline-start:8px; background:#fff4e5; color:#8a5a00; border:1px solid #ffd8a8; border-radius:999px; padding:2px 9px; font-size:0.72rem; font-weight:800; }
 .beta-bar { background:#fff8e6; color:#7a4d00; border-bottom:1px solid #ffe1a8; font-size:0.86rem; font-weight:600; text-align:center; padding:9px 16px; }
+
+/* ---------- advertiser side ---------- */
+.ad-nav { display: flex; gap: 16px; align-items: center; }
+.ad-badge { display: inline-block; background: #e8f0fe; color: #1765cc; border-radius: 999px; padding: 4px 12px; font-size: 0.75rem; font-weight: 800; margin-bottom: 10px; }
+.ad-note { background: #f8f9fa; border: 1px solid #dadce0; border-radius: 6px; padding: 12px 14px; font-size: 0.86rem; color: #5f6368; margin: 16px 0 20px; }
+.wiz-main .ad-note { color: #5f6368; }
+.choice-grid-3 { grid-template-columns: repeat(3, 1fr); }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.chip { display: inline-flex; align-items: center; gap: 6px; border: 1px solid #dadce0; border-radius: 999px; padding: 7px 14px; cursor: pointer; font-size: 0.88rem; color: #3c4043; }
+.chip input { margin: 0; accent-color: #1a73e8; }
+.chip:has(input:checked) { border-color: #1a73e8; background: #e8f0fe; color: #1765cc; font-weight: 700; }
+.ad-preview { border: 1px solid #dadce0; border-radius: 8px; padding: 14px 16px; background: #fff; max-width: 420px; }
+.ad-preview-tag { display: inline-block; border: 1px solid #dadce0; border-radius: 4px; padding: 0 6px; font-size: 0.7rem; font-weight: 800; color: #5f6368; margin-bottom: 8px; }
+.ad-preview-title { font-weight: 700; color: #1a0dab; font-size: 1rem; line-height: 1.4; }
+.ad-preview-desc { color: #4d5156; font-size: 0.88rem; margin-top: 4px; }
+.ad-preview-url { color: #006621; font-size: 0.78rem; margin-top: 8px; direction: ltr; text-align: start; }
+@media (max-width: 700px) { .choice-grid-3, .field-row { grid-template-columns: 1fr; } }
