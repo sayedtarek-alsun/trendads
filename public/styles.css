@@ -381,3 +381,5 @@ body.bare {
 [hidden] { display: none !important; }
 .wiz-main .progress-track { display: flex; }
 .wiz-main .progress-fill { flex: 0 0 auto; }
+.beta-pill { display:inline-block; margin-inline-start:8px; background:#fff4e5; color:#8a5a00; border:1px solid #ffd8a8; border-radius:999px; padding:2px 9px; font-size:0.72rem; font-weight:800; }
+.beta-bar { background:#fff8e6; color:#7a4d00; border-bottom:1px solid #ffe1a8; font-size:0.86rem; font-weight:600; text-align:center; padding:9px 16px; }
