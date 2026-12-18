@@ -14,7 +14,7 @@ const IS_PROD = process.env.NODE_ENV === 'production' || !!process.env.RENDER;
 app.disable('x-powered-by');
 app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: false, limit: '64kb' }));
-app.use(express.static(path.join(__dirname, 'public'), { maxAge: IS_PROD ? '1h' : 0 }));
+app.use(express.static(path.join(__dirname, 'public'), { maxAge: IS_PROD ? '10m' : 0 }));
 
 app.use(
   cookieSession({
