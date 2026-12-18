@@ -505,7 +505,7 @@ app.post(
       method,
       account,
     ]);
-    res.redirect('/dashboard/withdraw?ok=' + encodeURIComponent('تم إرسال طلب السحب. بنراجعه خلال 3 أيام عمل.'));
+    res.redirect('/dashboard/withdraw?ok=' + encodeURIComponent('تم تسجيل طلب السحب. بنراجعه يدويًا وهنبلغك على إيميل حسابك.'));
   })
 );
 
