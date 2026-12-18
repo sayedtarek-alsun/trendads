@@ -1,0 +1,19 @@
+{
+  "name": "trendads",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TrendAds — منصة إعلانات للناشرين (تسجيل، مواقع، أرباح، سحب)",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cookie-session": "^2.1.1",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}
