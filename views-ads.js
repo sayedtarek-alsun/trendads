@@ -418,7 +418,7 @@ function campaignDetailPage({ user, campaign, rows, totals, days }) {
         <h1>${V.esc(campaign.name)}</h1>
         <p class="muted">${goalLabel(campaign.goal)} · ${statusBadge(campaign.status)}</p>
       </div>
-      <a class="btn btn-ghost btn-sm" href="/advertise/campaigns/${campaign.id}.csv">تصدير CSV</a>
+      <a class="btn btn-ghost btn-sm" href="/advertise/campaigns/${campaign.id}/export.csv">تصدير CSV</a>
     </div>
     <div class="ad-note">الأرقام دي بتتحسب من التشغيل الفعلي بس. الحملة محفوظة ومتراجعة، والظهور بيبدأ لما يبقى فيه مخزون مواقع كفاية أو ربط بحساب إعلانات.</div>
     <div class="stats">

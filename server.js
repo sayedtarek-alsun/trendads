@@ -605,6 +605,7 @@ app.post(
 );
 
 async function ownCampaign(userId, id) {
+  if (!/^[0-9]+$/.test(String(id))) return null;
   const r = await q('SELECT * FROM campaigns WHERE id = $1 AND user_id = $2', [id, userId]);
   return r.rowCount ? r.rows[0] : null;
 }
@@ -657,7 +658,7 @@ app.get(
 );
 
 app.get(
-  '/advertise/campaigns/:id.csv',
+  '/advertise/campaigns/:id/export.csv',
   requireLogin,
   ah(async (req, res) => {
     const campaign = await ownCampaign(req.user.id, req.params.id);
