@@ -361,6 +361,7 @@ function authPage({ mode, user, error, values, info }) {
       }
     </p>
   </div>
+  <p class="wiz-foot">TrendAds — منصة إعلانات للناشرين مستقلة. التسجيل مجاني ومحتاجش كارت بنكي.</p>
 </main>`;
   return layout({ title: isRegister ? 'تسجيل ناشر جديد' : 'تسجيل الدخول', user, body, bare: false });
 }
@@ -429,6 +430,7 @@ function dashShell({ user, active, title, body, flashOk, flashErr }) {
     ${flash('error', flashErr)}
     ${body}
   </div>
+  <p class="wiz-foot">TrendAds — منصة إعلانات للناشرين مستقلة. التسجيل مجاني ومحتاجش كارت بنكي.</p>
 </main>`,
   });
 }
@@ -798,6 +800,7 @@ function adminPage({ user, stats, publishers, sites, withdrawals }) {
       }
     </section>
   </div>
+  <p class="wiz-foot">TrendAds — منصة إعلانات للناشرين مستقلة. التسجيل مجاني ومحتاجش كارت بنكي.</p>
 </main>`;
   return layout({ title: 'لوحة الإدارة', user, body });
 }
@@ -855,6 +858,7 @@ function registerStartPage({ user }) {
       <p class="auth-switch muted">عندك حساب بالفعل؟ <a href="/login">تسجيل الدخول</a></p>
     </div>
   </div>
+  <p class="wiz-foot">TrendAds — منصة إعلانات للناشرين مستقلة. التسجيل مجاني ومحتاجش كارت بنكي.</p>
 </main>`;
   return layout({ title: 'ابدأ التسجيل', user, body, bare: true });
 }
@@ -1103,6 +1107,7 @@ function welcomePage({ user, profile }) {
       <a class="btn btn-ghost btn-block" href="/dashboard">روح للوحة التحكم</a>
     </div>
   </div>
+  <p class="wiz-foot">TrendAds — منصة إعلانات للناشرين مستقلة. التسجيل مجاني ومحتاجش كارت بنكي.</p>
 </main>`;
   return layout({ title: 'تم إنشاء الحساب', user, body, bare: true });
 }
