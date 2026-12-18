@@ -50,7 +50,7 @@ app.use(async (req, res, next) => {
   try {
     req.user = null;
     if (req.session && req.session.uid) {
-      const r = await q('SELECT id, name, email, phone, role, status FROM users WHERE id = $1', [req.session.uid]);
+      const r = await q('SELECT id, name, email, phone, role, status, content_type, country, goal_piastres, payout_method FROM users WHERE id = $1', [req.session.uid]);
       if (r.rowCount && r.rows[0].status === 'active') req.user = r.rows[0];
       else req.session = null;
     }
@@ -204,7 +204,16 @@ app.get('/healthz', (req, res) => res.type('text').send('ok'));
 
 app.get('/register', (req, res) => {
   if (req.user) return res.redirect('/dashboard');
-  res.send(V.authPage({ mode: 'register' }));
+  res.send(V.registerStartPage({ user: null }));
+});
+
+app.get('/register/new', (req, res) => {
+  if (req.user) return res.redirect('/dashboard');
+  res.send(V.registerWizardPage({ user: null, startStep: 0 }));
+});
+
+app.get('/welcome', requireUser, (req, res) => {
+  res.send(V.welcomePage({ user: req.user, profile: req.user }));
 });
 
 app.post(
@@ -215,25 +224,34 @@ app.post(
     const phone = String(req.body.phone || '').trim();
     const password = String(req.body.password || '');
     const password2 = String(req.body.password2 || '');
-    const values = { name, email, phone };
-    const fail = (msg) => res.status(400).send(V.authPage({ mode: 'register', error: msg, values }));
+    const content_type = String(req.body.content_type || '').trim().slice(0, 80);
+    const site_name = String(req.body.site_name || '').trim().slice(0, 120);
+    const monthly_visits = String(req.body.monthly_visits || '').trim().slice(0, 80);
+    const country = String(req.body.country || 'مصر').trim().slice(0, 60);
+    const payout_method = String(req.body.payout_method || '').trim().slice(0, 40);
+    const goalRaw = Number(req.body.goal_piastres || 0);
+    const goal_piastres = isFinite(goalRaw) && goalRaw > 0 ? Math.round(goalRaw) : null;
+    const values = { name, email, phone, content_type, site_name, monthly_visits, country, goal_piastres, payout_method };
+    const fail = (msg, step) =>
+      res.status(400).send(V.registerWizardPage({ user: null, error: msg, values, startStep: typeof step === 'number' ? step : 4 }));
 
-    if (name.length < 2) return fail('اكتب اسمك بالكامل.');
-    if (!EMAIL_RE.test(email)) return fail('الإيميل مش صحيح.');
-    if (password.length < 8) return fail('الباسورد لازم 8 حروف أو أرقام على الأقل.');
-    if (password !== password2) return fail('الباسورد مش متطابق.');
-    if (!req.body.terms) return fail('لازم توافق على شروط الاستخدام.');
+    if (name.length < 2) return fail('اكتب اسمك بالكامل.', 2);
+    if (!EMAIL_RE.test(email)) return fail('الإيميل مش صحيح.', 2);
+    if (password.length < 8) return fail('الباسورد لازم 8 حروف أو أرقام على الأقل.', 2);
+    if (password !== password2) return fail('الباسورد مش متطابق.', 2);
+    if (!req.body.terms) return fail('لازم توافق على شروط الاستخدام.', 4);
 
     const exists = await q('SELECT 1 FROM users WHERE email = $1', [email]);
-    if (exists.rowCount) return fail('الإيميل ده مسجل بالفعل. جرّب تسجيل الدخول.');
+    if (exists.rowCount) return fail('الإيميل ده مسجل بالفعل. جرّب تسجيل الدخول.', 2);
 
     const hash = await bcrypt.hash(password, 10);
     const r = await q(
-      "INSERT INTO users (name, email, phone, password_hash, role) VALUES ($1,$2,$3,$4,'publisher') RETURNING id",
-      [name, email, phone || null, hash]
+      `INSERT INTO users (name, email, phone, password_hash, role, content_type, site_name, monthly_visits, country, goal_piastres, payout_method)
+       VALUES ($1,$2,$3,$4,'publisher',$5,$6,$7,$8,$9,$10) RETURNING id`,
+      [name, email, phone || null, hash, content_type || null, site_name || null, monthly_visits || null, country || null, goal_piastres, payout_method || null]
     );
     req.session.uid = r.rows[0].id;
-    res.redirect('/dashboard?signedup=1');
+    res.redirect('/welcome');
   })
 );
 

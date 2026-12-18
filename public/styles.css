@@ -247,3 +247,59 @@ p { margin: 0 0 1em; }
   .nav-link:not(.btn) { display: none; }
   .footer-cols { gap: 32px; }
 }
+
+/* ---------- signup wizard ---------- */
+body.bare { background: radial-gradient(900px 420px at 85% -10%, #e7fbf7 0%, transparent 60%), var(--bg); }
+.wiz-main { padding: 28px 20px 64px; }
+.wiz-top { width: min(760px, 100%); margin: 0 auto 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.wiz-card { width: min(760px, 100%); margin: 0 auto; background: #fff; border: 1px solid var(--line); border-radius: 22px; box-shadow: var(--shadow); padding: 30px 34px 26px; }
+.wiz-card-narrow { width: min(520px, 100%); }
+.wiz-start { text-align: center; }
+.wiz-start h1 { font-size: 1.6rem; margin: 16px 0 8px; }
+.wiz-start p { color: var(--muted); }
+.wiz-start .btn { margin-top: 8px; }
+.start-points { list-style: none; padding: 0; margin: 18px 0 22px; text-align: start; }
+.start-points li { padding-inline-start: 26px; position: relative; margin-bottom: 8px; color: var(--ink-2); font-size: 0.95rem; }
+.start-points li::before { content: "✓"; position: absolute; inset-inline-start: 0; color: var(--brand); font-weight: 900; }
+
+.wiz-progress { margin-bottom: 22px; }
+.progress-track { height: 6px; background: #eef2f7; border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 20%; background: linear-gradient(90deg, var(--mint), var(--brand)); border-radius: 999px; transition: width 0.25s ease; }
+.progress-meta { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 0.82rem; font-weight: 700; color: var(--brand-dark); }
+
+.wiz-step h1 { font-size: 1.45rem; margin-bottom: 6px; }
+.wiz-sub { color: var(--muted); margin-bottom: 20px; }
+.wiz-step .field { margin-bottom: 14px; }
+.hint { font-size: 0.85rem; color: var(--muted); background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.input.is-invalid, select.input.is-invalid { border-color: #d94b4b; box-shadow: 0 0 0 3px rgba(217, 75, 75, 0.12); }
+
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.choice { display: block; cursor: pointer; }
+.choice input { position: absolute; opacity: 0; pointer-events: none; }
+.choice-body { display: flex; flex-direction: column; gap: 2px; border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; background: #fff; transition: border-color 0.15s ease, background 0.15s ease; }
+.choice-body strong { font-size: 1.05rem; }
+.choice-body small { color: var(--muted); font-size: 0.78rem; }
+.choice input:checked + .choice-body { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 2px rgba(11, 143, 127, 0.12); }
+.choice input:focus-visible + .choice-body { outline: 2px solid var(--brand); outline-offset: 2px; }
+
+.review { border: 1px solid var(--line); border-radius: 14px; overflow: hidden; margin-bottom: 16px; }
+.review-plain { margin: 18px 0 22px; text-align: start; }
+.review-row { display: grid; grid-template-columns: 150px 1fr auto; gap: 10px; align-items: center; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 0.92rem; }
+.review-row:last-child { border-bottom: none; }
+.review-label { color: var(--muted); font-weight: 600; }
+.review-value { font-weight: 700; word-break: break-word; }
+.review-edit { background: none; border: none; font: inherit; cursor: pointer; padding: 0; }
+.review-plain .review-row { grid-template-columns: 150px 1fr; }
+
+.wiz-actions { display: flex; justify-content: space-between; gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--line); }
+.wiz-actions .btn { min-width: 130px; }
+.wiz-error { color: #a12b2b; font-size: 0.88rem; font-weight: 700; margin: 12px 0 0; }
+.success-mark { width: 64px; height: 64px; margin: 0 auto 6px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-dark); font-size: 2rem; font-weight: 900; display: flex; align-items: center; justify-content: center; }
+
+@media (max-width: 600px) {
+  .wiz-card { padding: 22px 18px; }
+  .choice-grid { grid-template-columns: 1fr; }
+  .review-row { grid-template-columns: 1fr auto; }
+  .review-label { grid-column: 1 / -1; }
+  .wiz-actions .btn { min-width: 0; flex: 1; }
+}

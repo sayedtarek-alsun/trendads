@@ -810,6 +810,303 @@ function errorPage({ user, code, message }) {
   return layout({ title: String(code), user, body });
 }
 
+/* ---------------- signup flow ---------------- */
+
+const CONTENT_TYPES = [
+  'مدونة ومقالات',
+  'أخبار',
+  'تقنية ومراجعات',
+  'تعليم',
+  'ترفيه وفنون',
+  'رياضة',
+  'أكل وطبخ',
+  'سيارات',
+  'أعمال ومال',
+  'أخرى',
+];
+const COUNTRIES = ['مصر', 'السعودية', 'الإمارات', 'الأردن', 'المغرب', 'الجزائر', 'تونس', 'الكويت', 'قطر', 'أخرى'];
+const VISIT_BUCKETS = ['أقل من 5 آلاف زيارة', 'من 5 لـ 20 ألف زيارة', 'من 20 لـ 100 ألف زيارة', 'أكثر من 100 ألف زيارة'];
+const GOALS = [
+  [50000, '500 ج.م'],
+  [150000, '1,500 ج.م'],
+  [500000, '5,000 ج.م'],
+  [1000000, '10,000 ج.م'],
+];
+const PAYOUTS = [
+  ['vodafone_cash', 'فودافون كاش'],
+  ['instapay', 'انستاباي'],
+  ['bank', 'تحويل بنكي'],
+];
+
+function registerStartPage({ user }) {
+  const body = `<main class="wiz-main">
+  <div class="wiz-top">${brand(30)}<a class="nav-link" href="/">الرجوع للرئيسية</a></div>
+  <div class="wiz-card wiz-card-narrow">
+    <div class="wiz-start">
+      ${logoMark(48)}
+      <h1>ابدأ التسجيل في ${BRAND}</h1>
+      <p class="muted">هنمشي معاك خطوة خطوة: بيانات نشاطك، البلد والعملة، بيانات التواصل، هدف أرباحك، وبعدين تأكيد. الحساب بيتعمل في آخر خطوة، والتسجيل مجاني بالكامل.</p>
+      <ul class="start-points">
+        <li>5 خطوات قصيرة، دقيقتين بالكتير</li>
+        <li>من غير كارت ولا أي دفع</li>
+        <li>أرباحك بالجنيه المصري</li>
+      </ul>
+      <a class="btn btn-primary btn-lg btn-block" href="/register/new">ابدأ التسجيل</a>
+      <p class="auth-switch muted">عندك حساب بالفعل؟ <a href="/login">تسجيل الدخول</a></p>
+    </div>
+  </div>
+</main>`;
+  return layout({ title: 'ابدأ التسجيل', user, body, bare: true });
+}
+
+function registerWizardPage({ user, error, values, startStep }) {
+  const v = values || {};
+  const sel = (name, options, current, placeholder) =>
+    `<select class="input" name="${name}" data-required="1">
+      <option value="">${placeholder}</option>
+      ${options
+        .map((o) => {
+          const value = Array.isArray(o) ? o[0] : o;
+          const label = Array.isArray(o) ? o[1] : o;
+          return `<option value="${esc(value)}"${String(current || '') === String(value) ? ' selected' : ''}>${esc(label)}</option>`;
+        })
+        .join('')}
+    </select>`;
+
+  const body = `<main class="wiz-main">
+  <div class="wiz-top">${brand(30)}<span class="muted small">تسجيل ناشر جديد</span></div>
+  <div class="wiz-card">
+    <div class="wiz-progress">
+      <div class="progress-track"><div class="progress-fill" id="pfill"></div></div>
+      <div class="progress-meta"><span id="pstep">خطوة 1 من 5</span><span class="muted small" id="ptitle"></span></div>
+    </div>
+    ${error ? `<div class="flash flash-error">${esc(error)}</div>` : ''}
+    <form id="wizForm" method="post" action="/register" novalidate>
+      <section class="wiz-step" data-step="0" data-title="بيانات النشاط">
+        <h1>بيانات النشاط</h1>
+        <p class="wiz-sub">قولنا موقعك بيتكلم عن إيه، عشان نظبط الإعلانات اللي تظهر عليه.</p>
+        <label class="field">
+          <span class="field-label">نوع محتوى الموقع</span>
+          ${sel('content_type', CONTENT_TYPES, v.content_type, 'اختار نوع المحتوى')}
+        </label>
+        <label class="field">
+          <span class="field-label">اسم الموقع (اختياري)</span>
+          <input class="input" name="site_name" value="${esc(v.site_name || '')}" placeholder="example.com" dir="ltr">
+        </label>
+        <label class="field">
+          <span class="field-label">الزيارات الشهرية (اختياري)</span>
+          ${sel('monthly_visits', VISIT_BUCKETS, v.monthly_visits, 'اختار عدد الزيارات التقريبي')}
+        </label>
+      </section>
+
+      <section class="wiz-step" data-step="1" data-title="البلد والعملة">
+        <h1>البلد والعملة</h1>
+        <p class="wiz-sub">البلد بيفرق في الإعلانات المتاحة وفي طريقة استلام الأرباح.</p>
+        <label class="field">
+          <span class="field-label">البلد</span>
+          ${sel('country', COUNTRIES, v.country || 'مصر', 'اختار البلد')}
+        </label>
+        <label class="field">
+          <span class="field-label">العملة</span>
+          <input class="input" value="الجنيه المصري (ج.م)" disabled dir="rtl">
+        </label>
+        <p class="hint">أرباحك بتتحسب وبتتحول بالجنيه المصري، والحد الأدنى للسحب 500 ج.م.</p>
+      </section>
+
+      <section class="wiz-step" data-step="2" data-title="بيانات التواصل">
+        <h1>بيانات التواصل</h1>
+        <p class="wiz-sub">البيانات دي بتستخدمها في تسجيل الدخول وفي مراسلتك بخصوص الأرباح.</p>
+        <label class="field">
+          <span class="field-label">الاسم بالكامل</span>
+          <input class="input" name="name" value="${esc(v.name || '')}" data-required="1" autocomplete="name" placeholder="مثال: محمد أحمد">
+        </label>
+        <label class="field">
+          <span class="field-label">الإيميل</span>
+          <input class="input" type="email" name="email" value="${esc(v.email || '')}" data-required="1" autocomplete="email" placeholder="name@example.com" dir="ltr">
+        </label>
+        <label class="field">
+          <span class="field-label">رقم الموبايل (اختياري)</span>
+          <input class="input" name="phone" value="${esc(v.phone || '')}" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" dir="ltr">
+        </label>
+        <label class="field">
+          <span class="field-label">الباسورد</span>
+          <input class="input" type="password" name="password" data-required="1" minlength="8" autocomplete="new-password" placeholder="8 حروف على الأقل" dir="ltr">
+        </label>
+        <label class="field">
+          <span class="field-label">تأكيد الباسورد</span>
+          <input class="input" type="password" name="password2" data-required="1" minlength="8" autocomplete="new-password" dir="ltr">
+        </label>
+      </section>
+
+      <section class="wiz-step" data-step="3" data-title="هدف الأرباح">
+        <h1>هدف أرباحك الشهري</h1>
+        <p class="wiz-sub">هدف تقديري بيساعدنا نقترح عليك مواقع وصفحات تكسب أكتر.</p>
+        <div class="choice-grid">
+          ${GOALS.map(
+            ([val, label]) => `<label class="choice">
+            <input type="radio" name="goal_piastres" value="${val}"${String(v.goal_piastres || '') === String(val) ? ' checked' : ''}>
+            <span class="choice-body"><strong>${label}</strong><small>في الشهر</small></span>
+          </label>`
+          ).join('')}
+        </div>
+        <label class="field">
+          <span class="field-label">طريقة الاستلام المفضلة</span>
+          ${sel('payout_method', PAYOUTS, v.payout_method, 'اختار طريقة الاستلام')}
+        </label>
+      </section>
+
+      <section class="wiz-step" data-step="4" data-title="التأكيد">
+        <h1>راجع بياناتك</h1>
+        <p class="wiz-sub">اتأكد من البيانات قبل إنشاء الحساب. تقدر تعدل أي خطوة من هنا.</p>
+        <div class="review" id="review"></div>
+        <label class="check">
+          <input type="checkbox" name="terms" id="termsBox">
+          <span>أوافق على شروط الاستخدام وسياسة الخصوصية، وبقر إن مفيش محتوى مخالف في موقعي.</span>
+        </label>
+      </section>
+
+      <div class="wiz-actions">
+        <button type="button" class="btn btn-ghost" id="btnBack">رجوع</button>
+        <button type="button" class="btn btn-primary" id="btnNext">متابعة</button>
+        <button type="submit" class="btn btn-primary" id="btnSubmit" hidden>إنشاء الحساب</button>
+      </div>
+      <p class="wiz-error" id="wizError" hidden></p>
+    </form>
+  </div>
+</main>
+<script>
+(function(){
+  var START = ${Number(startStep || 0)};
+  var form = document.getElementById('wizForm');
+  var steps = Array.prototype.slice.call(document.querySelectorAll('.wiz-step'));
+  var idx = Math.min(Math.max(START, 0), steps.length - 1);
+  var pfill = document.getElementById('pfill');
+  var pstep = document.getElementById('pstep');
+  var ptitle = document.getElementById('ptitle');
+  var btnBack = document.getElementById('btnBack');
+  var btnNext = document.getElementById('btnNext');
+  var btnSubmit = document.getElementById('btnSubmit');
+  var errBox = document.getElementById('wizError');
+
+  function showError(msg){ if(!msg){ errBox.hidden = true; errBox.textContent=''; return;} errBox.hidden=false; errBox.textContent=msg; }
+  function val(name){ var el = form.querySelector('[name="'+name+'"]'); return el ? String(el.value||'').trim() : ''; }
+  function checked(name){ var el = form.querySelector('[name="'+name+'"]:checked'); return el ? el.value : ''; }
+  function labelFor(name, fallback){
+    var el = form.querySelector('[name="'+name+'"]');
+    if(!el) return fallback || '';
+    if(el.tagName === 'SELECT'){ var o = el.options[el.selectedIndex]; return o && o.value ? o.textContent : (fallback || '—'); }
+    return el.value || (fallback || '—');
+  }
+
+  function render(){
+    steps.forEach(function(s, i){ s.hidden = i !== idx; });
+    pfill.style.width = Math.round(((idx + 1) / steps.length) * 100) + '%';
+    pstep.textContent = 'خطوة ' + (idx + 1) + ' من ' + steps.length;
+    ptitle.textContent = steps[idx].getAttribute('data-title') || '';
+    btnBack.style.visibility = idx === 0 ? 'hidden' : 'visible';
+    btnNext.hidden = idx === steps.length - 1;
+    btnSubmit.hidden = idx !== steps.length - 1;
+    if(idx === steps.length - 1) fillReview();
+    showError('');
+    var focusable = steps[idx].querySelector('input, select');
+    if(focusable) { try { focusable.focus({preventScroll:true}); } catch(e){} }
+  }
+
+  function fillReview(){
+    var rows = [
+      ['نوع المحتوى', labelFor('content_type'), 0],
+      ['اسم الموقع', val('site_name') || '—', 0],
+      ['الزيارات الشهرية', labelFor('monthly_visits'), 0],
+      ['البلد', labelFor('country'), 1],
+      ['الاسم', val('name'), 2],
+      ['الإيميل', val('email'), 2],
+      ['الموبايل', val('phone') || '—', 2],
+      ['هدف الأرباح', labelFor('goal_piastres'), 3],
+      ['طريقة الاستلام', labelFor('payout_method'), 3]
+    ];
+    var html = '';
+    rows.forEach(function(r){
+      html += '<div class="review-row"><span class="review-label">' + r[0] + '</span><span class="review-value">' + (r[1] || '—') + '</span>' +
+        '<button type="button" class="link review-edit" data-goto="' + r[2] + '">تعديل</button></div>';
+    });
+    var box = document.getElementById('review');
+    box.innerHTML = html;
+    Array.prototype.forEach.call(box.querySelectorAll('.review-edit'), function(b){
+      b.addEventListener('click', function(){ idx = Number(b.getAttribute('data-goto')); render(); });
+    });
+  }
+
+  function invalid(el){ el.classList.add('is-invalid'); }
+  function clearInvalid(){ Array.prototype.forEach.call(form.querySelectorAll('.is-invalid'), function(e){ e.classList.remove('is-invalid'); }); }
+
+  function validate(i){
+    clearInvalid();
+    var s = steps[i];
+    var required = Array.prototype.slice.call(s.querySelectorAll('[data-required]'));
+    for(var k=0;k<required.length;k++){
+      if(!String(required[k].value||'').trim()){ invalid(required[k]); return 'لازم تكمل الحقل ده.'; }
+    }
+    if(i === 2){
+      var email = val('email');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return 'الإيميل مش صحيح.';
+      if(val('name').length < 2) return 'اكتب اسمك بالكامل.';
+      if(val('password').length < 8) return 'الباسورد لازم 8 حروف أو أرقام على الأقل.';
+      if(val('password') !== val('password2')) return 'الباسورد مش متطابق.';
+    }
+    if(i === 3){
+      if(!checked('goal_piastres')) return 'اختار هدف الأرباح الشهري.';
+      if(!checked('payout_method') && !val('payout_method')) return 'اختار طريقة الاستلام.';
+    }
+    if(i === 4){
+      if(!document.getElementById('termsBox').checked) return 'لازم توافق على شروط الاستخدام.';
+    }
+    return '';
+  }
+
+  btnNext.addEventListener('click', function(){
+    var msg = validate(idx);
+    if(msg){ showError(msg); return; }
+    idx = Math.min(idx + 1, steps.length - 1);
+    render();
+  });
+  btnBack.addEventListener('click', function(){
+    idx = Math.max(idx - 1, 0);
+    render();
+  });
+  form.addEventListener('submit', function(e){
+    for(var i=0;i<steps.length;i++){
+      var msg = validate(i);
+      if(msg){ e.preventDefault(); idx = i; render(); showError(msg); return; }
+    }
+  });
+  render();
+})();
+</script>`;
+  return layout({ title: 'تسجيل ناشر جديد', user, body, bare: true });
+}
+
+function welcomePage({ user, profile }) {
+  const goal = profile && profile.goal_piastres ? egp(profile.goal_piastres) : '—';
+  const body = `<main class="wiz-main">
+  <div class="wiz-top">${brand(30)}<a class="nav-link" href="/dashboard">لوحة التحكم</a></div>
+  <div class="wiz-card wiz-card-narrow">
+    <div class="wiz-start">
+      <div class="success-mark">✓</div>
+      <h1>تم إنشاء حسابك 🎉</h1>
+      <p class="muted">أهلاً ${esc(user.name)} — حسابك الناشر على ${BRAND} جاهز. الخطوة الجاية: ضيف موقعك ونأكد ملكيته، وبعدها تبدأ الإعلانات.</p>
+      <div class="review review-plain">
+        <div class="review-row"><span class="review-label">الإيميل</span><span class="review-value" dir="ltr">${esc(user.email)}</span></div>
+        <div class="review-row"><span class="review-label">البلد</span><span class="review-value">${esc((profile && profile.country) || 'مصر')}</span></div>
+        <div class="review-row"><span class="review-label">هدف الأرباح الشهري</span><span class="review-value">${goal}</span></div>
+      </div>
+      <a class="btn btn-primary btn-lg btn-block" href="/dashboard/sites">ضيف موقعك الأول</a>
+      <a class="btn btn-ghost btn-block" href="/dashboard">روح للوحة التحكم</a>
+    </div>
+  </div>
+</main>`;
+  return layout({ title: 'تم إنشاء الحساب', user, body, bare: true });
+}
+
 module.exports = {
   BRAND,
   MIN_WITHDRAW_PIASTRES,
@@ -818,6 +1115,9 @@ module.exports = {
   egp,
   homePage,
   authPage,
+  registerStartPage,
+  registerWizardPage,
+  welcomePage,
   dashboardPage,
   sitesPage,
   sitePage,

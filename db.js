@@ -63,6 +63,13 @@ CREATE TABLE IF NOT EXISTS withdrawals (
 CREATE INDEX IF NOT EXISTS sites_user_idx ON sites(user_id);
 CREATE INDEX IF NOT EXISTS earnings_site_day_idx ON earnings_daily(site_id, day);
 CREATE INDEX IF NOT EXISTS withdrawals_user_idx ON withdrawals(user_id);
+
+ALTER TABLE users ADD COLUMN IF NOT EXISTS content_type TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS site_name TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS monthly_visits TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS country TEXT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS goal_piastres BIGINT;
+ALTER TABLE users ADD COLUMN IF NOT EXISTS payout_method TEXT;
 `;
 
 async function initDb() {
