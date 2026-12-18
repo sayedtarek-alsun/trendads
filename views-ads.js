@@ -336,7 +336,7 @@ function advertiserDashboardPage({ user, campaigns, totals, days }) {
     ? campaigns
         .map(
           (c) => `<tr>
-        <td><strong>${V.esc(c.name)}</strong><div class="muted small">${goalLabel(c.goal)} · ${V.esc(c.country || '')}</div></td>
+        <td><a class="link" href="/advertise/campaigns/${c.id}"><strong>${V.esc(c.name)}</strong></a><div class="muted small">${goalLabel(c.goal)} · ${V.esc(c.country || '')}</div></td>
         <td>${statusBadge(c.status)}</td>
         <td>${V.egp(c.daily_budget_piastres)}</td>
         <td>${V.num(c.impressions)}</td>
@@ -365,7 +365,7 @@ function advertiserDashboardPage({ user, campaigns, totals, days }) {
       ${chart}
     </section>
     <section class="panel">
-      <div class="panel-head"><h2>كل الحملات</h2></div>
+      <div class="panel-head"><h2>كل الحملات</h2><a class="btn btn-ghost btn-sm" href="/advertise/export.csv">تصدير CSV (كل الحملات)</a></div>
       ${
         campaigns.length
           ? `<div class="table-wrap"><table class="table">
@@ -377,6 +377,86 @@ function advertiserDashboardPage({ user, campaigns, totals, days }) {
   </div>
 </main>`;
   return V.layout({ title: 'حملاتي', user, body });
+}
+
+
+function campaignDetailPage({ user, campaign, rows, totals, days }) {
+  const max = Math.max(1, ...days.map((d) => Number(d.cost_piastres || 0)));
+  const chart = `<div class="chart">${days
+    .map((d) => {
+      const h = Math.round((Number(d.cost_piastres || 0) / max) * 100);
+      const label = String(d.day || '').slice(8, 10) + '/' + String(d.day || '').slice(5, 7);
+      return `<div class="bar-col" title="${label}: ${V.egp(d.cost_piastres)}"><div class="bar-track"><div class="bar-fill" style="height:${Math.max(h, 2)}%"></div></div><span class="bar-label">${label}</span></div>`;
+    })
+    .join('')}</div>`;
+
+  const dailyRows = rows.length
+    ? rows
+        .map((r) => {
+          const cpc = r.clicks ? Math.round(Number(r.cost_piastres) / Number(r.clicks)) : 0;
+          const ctr = r.impressions ? (Number(r.clicks) / Number(r.impressions)) * 100 : 0;
+          return `<tr>
+        <td>${V.esc(String(r.day).slice(8, 10) + '/' + String(r.day).slice(5, 7) + '/' + String(r.day).slice(0, 4))}</td>
+        <td>${V.num(r.impressions)}</td>
+        <td>${V.num(r.clicks)}</td>
+        <td>${V.egp(r.cost_piastres)}</td>
+        <td>${cpc ? V.egp(cpc) : '—'}</td>
+        <td>${ctr.toFixed(2)}%</td>
+      </tr>`;
+        })
+        .join('')
+    : '';
+
+  const cpcTotal = totals.clicks ? Math.round(totals.cost / totals.clicks) : 0;
+  const ctrTotal = totals.impressions ? (totals.clicks / totals.impressions) * 100 : 0;
+
+  const body = `<main class="dash">
+  <div class="wrap">
+    <div class="dash-head">
+      <div>
+        <p class="muted small"><a class="link" href="/advertise/dashboard">حملاتي</a> / تفاصيل الحملة</p>
+        <h1>${V.esc(campaign.name)}</h1>
+        <p class="muted">${goalLabel(campaign.goal)} · ${statusBadge(campaign.status)}</p>
+      </div>
+      <a class="btn btn-ghost btn-sm" href="/advertise/campaigns/${campaign.id}.csv">تصدير CSV</a>
+    </div>
+    <div class="ad-note">الأرقام دي بتتحسب من التشغيل الفعلي بس. الحملة محفوظة ومتراجعة، والظهور بيبدأ لما يبقى فيه مخزون مواقع كفاية أو ربط بحساب إعلانات.</div>
+    <div class="stats">
+      <div class="stat"><span class="stat-label">الظهور</span><strong class="stat-value">${V.num(totals.impressions)}</strong></div>
+      <div class="stat"><span class="stat-label">النقرات</span><strong class="stat-value">${V.num(totals.clicks)}</strong></div>
+      <div class="stat"><span class="stat-label">التكلفة</span><strong class="stat-value">${V.egp(totals.cost)}</strong></div>
+      <div class="stat"><span class="stat-label">تكلفة النقرة (CPC)</span><strong class="stat-value">${cpcTotal ? V.egp(cpcTotal) : '—'}</strong></div>
+    </div>
+    <div class="grid-2">
+      <section class="panel">
+        <div class="panel-head"><h2>إعدادات الحملة</h2></div>
+        <div class="review review-plain">
+          <div class="review-row"><span class="review-label">الميزانية اليومية</span><span class="review-value">${V.egp(campaign.daily_budget_piastres)}</span></div>
+          <div class="review-row"><span class="review-label">المدة</span><span class="review-value">${V.esc(String(campaign.start_date).slice(0, 10))} → ${campaign.end_date ? V.esc(String(campaign.end_date).slice(0, 10)) : 'مفتوحة'}</span></div>
+          <div class="review-row"><span class="review-label">الحد الأقصى للتكلفة</span><span class="review-value">${campaign.max_cpa_piastres ? V.egp(campaign.max_cpa_piastres) : '—'}</span></div>
+          <div class="review-row"><span class="review-label">الاستهداف</span><span class="review-value">${V.esc([campaign.country, campaign.language, campaign.age_range].filter(Boolean).join(' · ') || '—')}</span></div>
+          <div class="review-row"><span class="review-label">الاهتمامات</span><span class="review-value">${V.esc(campaign.interests || '—')}</span></div>
+          <div class="review-row"><span class="review-label">الإعلان</span><span class="review-value">${V.esc(campaign.ad_title || '')}<div class="muted small" dir="ltr">${V.esc(campaign.ad_url || '')}</div></span></div>
+        </div>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>التكلفة آخر 14 يوم</h2><span class="muted small">نسبة النقر ${ctrTotal.toFixed(2)}%</span></div>
+        ${chart}
+      </section>
+    </div>
+    <section class="panel">
+      <div class="panel-head"><h2>التفصيل اليومي</h2><span class="muted small">${rows.length} يوم فيه بيانات</span></div>
+      ${
+        rows.length
+          ? `<div class="table-wrap"><table class="table">
+        <thead><tr><th>اليوم</th><th>الظهور</th><th>النقرات</th><th>التكلفة</th><th>CPC</th><th>نسبة النقر</th></tr></thead>
+        <tbody>${dailyRows}</tbody></table></div>`
+          : `<div class="empty"><h3>مفيش أرقام لسه</h3><p>أول ما الحملة تبدأ تظهر فعلًا، التفصيل اليومي هيتسجل هنا يوم بيوم.</p></div>`
+      }
+    </section>
+  </div>
+</main>`;
+  return V.layout({ title: 'تفاصيل الحملة', user, body });
 }
 
 function campaignsPanel(campaigns) {
@@ -410,4 +490,4 @@ function campaignsPanel(campaigns) {
     </section>`;
 }
 
-module.exports = { adStartPage, advertiserRegisterPage, campaignWizardPage, advertiserDashboardPage, campaignsPanel, goalLabel };
+module.exports = { adStartPage, advertiserRegisterPage, campaignWizardPage, advertiserDashboardPage, campaignDetailPage, campaignsPanel, goalLabel };

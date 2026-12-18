@@ -604,6 +604,98 @@ app.post(
   })
 );
 
+async function ownCampaign(userId, id) {
+  const r = await q('SELECT * FROM campaigns WHERE id = $1 AND user_id = $2', [id, userId]);
+  return r.rowCount ? r.rows[0] : null;
+}
+
+function campaignTotals(rows) {
+  return rows.reduce(
+    (acc, r) => ({
+      impressions: acc.impressions + Number(r.impressions || 0),
+      clicks: acc.clicks + Number(r.clicks || 0),
+      cost: acc.cost + Number(r.cost_piastres || 0),
+    }),
+    { impressions: 0, clicks: 0, cost: 0 }
+  );
+}
+
+function csvCell(v) {
+  const s = String(v == null ? '' : v);
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+
+function csvResponse(res, filename, header, rows) {
+  const body = '\ufeff' + [header, ...rows].map((r) => r.map(csvCell).join(',')).join('\r\n') + '\r\n';
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="' + filename + '"');
+  res.send(body);
+}
+
+app.get(
+  '/advertise/campaigns/:id',
+  requireLogin,
+  ah(async (req, res) => {
+    const campaign = await ownCampaign(req.user.id, req.params.id);
+    if (!campaign) return res.status(404).send(V.errorPage({ user: req.user, code: 404, message: 'الحملة مش موجودة.' }));
+    const rows = (
+      await q('SELECT day::text AS day, impressions, clicks, cost_piastres FROM campaign_daily WHERE campaign_id = $1 ORDER BY day DESC LIMIT 90', [
+        campaign.id,
+      ])
+    ).rows;
+    const days = [];
+    const map = new Map(rows.map((r) => [r.day, Number(r.cost_piastres)]));
+    for (let i = 13; i >= 0; i--) {
+      const d = new Date();
+      d.setUTCHours(12, 0, 0, 0);
+      d.setUTCDate(d.getUTCDate() - i);
+      const key = d.toISOString().slice(0, 10);
+      days.push({ day: key, cost_piastres: map.get(key) || 0 });
+    }
+    res.send(A.campaignDetailPage({ user: req.user, campaign, rows, totals: campaignTotals(rows), days }));
+  })
+);
+
+app.get(
+  '/advertise/campaigns/:id.csv',
+  requireLogin,
+  ah(async (req, res) => {
+    const campaign = await ownCampaign(req.user.id, req.params.id);
+    if (!campaign) return res.status(404).send('not found');
+    const rows = (
+      await q('SELECT day::text AS day, impressions, clicks, cost_piastres FROM campaign_daily WHERE campaign_id = $1 ORDER BY day ASC', [
+        campaign.id,
+      ])
+    ).rows;
+    const out = rows.map((r) => {
+      const cpc = r.clicks ? Math.round(Number(r.cost_piastres) / Number(r.clicks)) / 100 : '';
+      const ctr = r.impressions ? ((Number(r.clicks) / Number(r.impressions)) * 100).toFixed(2) : '0.00';
+      return [r.day, r.impressions, r.clicks, (Number(r.cost_piastres) / 100).toFixed(2), cpc === '' ? '' : cpc.toFixed(2), ctr];
+    });
+    csvResponse(res, 'trendads-campaign-' + campaign.id + '.csv', ['التاريخ', 'الظهور', 'النقرات', 'التكلفة (ج.م)', 'CPC (ج.م)', 'نسبة النقر %'], out);
+  })
+);
+
+app.get(
+  '/advertise/export.csv',
+  requireLogin,
+  ah(async (req, res) => {
+    const rows = (
+      await q(
+        `SELECT c.name, c.goal, c.status, d.day::text AS day, d.impressions, d.clicks, d.cost_piastres
+         FROM campaigns c JOIN campaign_daily d ON d.campaign_id = c.id
+         WHERE c.user_id = $1 ORDER BY c.id ASC, d.day ASC`,
+        [req.user.id]
+      )
+    ).rows;
+    const out = rows.map((r) => {
+      const cpc = r.clicks ? (Number(r.cost_piastres) / Number(r.clicks) / 100).toFixed(2) : '';
+      return [r.name, A.goalLabel(r.goal), r.status, r.day, r.impressions, r.clicks, (Number(r.cost_piastres) / 100).toFixed(2), cpc];
+    });
+    csvResponse(res, 'trendads-campaigns.csv', ['الحملة', 'الهدف', 'الحالة', 'التاريخ', 'الظهور', 'النقرات', 'التكلفة (ج.م)', 'CPC (ج.م)'], out);
+  })
+);
+
 app.get(
   '/advertise/dashboard',
   requireLogin,
