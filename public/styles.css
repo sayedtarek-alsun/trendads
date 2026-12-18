@@ -378,3 +378,6 @@ body.bare {
 .wiz-main .wiz-actions { border-top-color: #dadce0; }
 .wiz-main .auth-switch a { color: #1a73e8; }
 .wiz-foot { width: min(760px, 100%); margin: 18px auto 0; text-align: center; color: #80868b; font-size: 0.78rem; }
+[hidden] { display: none !important; }
+.wiz-main .progress-track { display: flex; }
+.wiz-main .progress-fill { flex: 0 0 auto; }
