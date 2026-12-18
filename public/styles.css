@@ -303,3 +303,78 @@ body.bare { background: radial-gradient(900px 420px at 85% -10%, #e7fbf7 0%, tra
   .review-label { grid-column: 1 / -1; }
   .wiz-actions .btn { min-width: 0; flex: 1; }
 }
+
+/* ---------- signup flow: Google-Ads-like layout, TrendAds identity ---------- */
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/cairo-arabic-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Cairo';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/cairo-arabic-700.woff2') format('woff2');
+}
+body.bare {
+  background: #ffffff;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+}
+.wiz-main {
+  --brand: #1a73e8;
+  --brand-dark: #1765cc;
+  --brand-soft: #e8f0fe;
+  --mint: #1a73e8;
+  --accent: #1e8e3e;
+  --ink: #202124;
+  --ink-2: #3c4043;
+  --muted: #5f6368;
+  --line: #dadce0;
+  font-family: 'Cairo', 'Segoe UI', Tahoma, Arial, sans-serif;
+  color: #202124;
+  padding: 24px 16px 56px;
+}
+.wiz-top { margin-bottom: 26px; }
+.wiz-card {
+  border: 1px solid #dadce0;
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(60, 64, 67, 0.12);
+  padding: 34px 38px 30px;
+}
+.wiz-card-narrow { padding: 40px 36px; }
+.wiz-main h1 { font-weight: 400; font-size: 1.75rem; letter-spacing: 0; color: #202124; }
+.wiz-start h1 { font-size: 1.6rem; font-weight: 400; }
+.wiz-sub { color: #5f6368; font-size: 0.95rem; }
+.wiz-main .field-label { color: #3c4043; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+.wiz-main .input {
+  border: 1px solid #dadce0;
+  border-radius: 4px;
+  padding: 13px 14px;
+  font-family: inherit;
+  font-size: 0.98rem;
+  background: #fff;
+}
+.wiz-main .input:focus { outline: none; border-color: #1a73e8; box-shadow: 0 0 0 1px #1a73e8; }
+.wiz-main .btn { border-radius: 4px; font-weight: 700; letter-spacing: 0; }
+.wiz-main .btn-primary { background: #1a73e8; box-shadow: none; }
+.wiz-main .btn-primary:hover { background: #1765cc; }
+.wiz-main .btn-ghost { border-color: #dadce0; color: #1a73e8; }
+.wiz-main .btn-lg { padding: 14px 24px; font-size: 1rem; }
+.wiz-main .progress-track { height: 4px; background: #e8eaed; border-radius: 2px; }
+.wiz-main .progress-fill { background: #1a73e8; border-radius: 2px; }
+.wiz-main .progress-meta { color: #5f6368; font-weight: 700; }
+.wiz-main .choice-body { border-radius: 4px; border-color: #dadce0; }
+.wiz-main .choice input:checked + .choice-body { border-color: #1a73e8; background: #e8f0fe; box-shadow: none; }
+.wiz-main .review { border-radius: 4px; border-color: #dadce0; }
+.wiz-main .review-row { font-size: 0.92rem; }
+.wiz-main .review-edit { color: #1a73e8; }
+.wiz-main .hint { background: #f8f9fa; border-color: #dadce0; border-radius: 4px; color: #5f6368; }
+.wiz-main .success-mark { background: #e6f4ea; color: #1e8e3e; }
+.wiz-main .start-points li::before { color: #1e8e3e; }
+.wiz-main .check { color: #5f6368; }
+.wiz-main .wiz-actions { border-top-color: #dadce0; }
+.wiz-main .auth-switch a { color: #1a73e8; }
+.wiz-foot { width: min(760px, 100%); margin: 18px auto 0; text-align: center; color: #80868b; font-size: 0.78rem; }
