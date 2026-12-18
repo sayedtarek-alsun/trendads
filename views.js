@@ -114,7 +114,7 @@ function layout({ title, user, body, active, bare }) {
 <meta name="description" content="TrendAds — منصة إعلانات للناشرين: سجّل موقعك، اعرض إعلانات مناسبة لمحتواك، واستلم أرباحك بالجنيه المصري.">
 <meta name="theme-color" content="#0F1B2D">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-<link rel="stylesheet" href="/styles.css?v=5">
+<link rel="stylesheet" href="/styles.css?v=6">
 </head>
 <body class="${bare ? 'bare' : ''}">
 ${bare ? '' : nav(user, active)}
@@ -1016,6 +1016,14 @@ function registerWizardPage({ user, error, values, startStep }) {
     if(focusable) { try { focusable.focus({preventScroll:true}); } catch(e){} }
   }
 
+  function goalText(){
+    var el = form.querySelector('[name="goal_piastres"]:checked');
+    if(!el) return '';
+    var box = el.closest('label');
+    var strong = box ? box.querySelector('strong') : null;
+    return strong ? strong.textContent : '';
+  }
+
   function fillReview(){
     var rows = [
       ['نوع المحتوى', labelFor('content_type'), 0],
@@ -1025,7 +1033,7 @@ function registerWizardPage({ user, error, values, startStep }) {
       ['الاسم', val('name'), 2],
       ['الإيميل', val('email'), 2],
       ['الموبايل', val('phone') || '—', 2],
-      ['هدف الأرباح', labelFor('goal_piastres'), 3],
+      ['هدف الأرباح', goalText(), 3],
       ['طريقة الاستلام', labelFor('payout_method'), 3]
     ];
     var html = '';
