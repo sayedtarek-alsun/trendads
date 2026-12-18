@@ -63,9 +63,16 @@ app.use(async (req, res, next) => {
 
 const ah = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
 
+function homeFor(user) {
+  if (!user) return '/login';
+  if (user.role === 'admin') return '/admin';
+  if (user.role === 'advertiser') return '/advertise/dashboard';
+  return '/dashboard';
+}
+
 function requireUser(req, res, next) {
   if (!req.user) return res.redirect('/login?next=' + encodeURIComponent(req.originalUrl));
-  if (req.user.role === 'admin') return res.redirect('/admin');
+  if (req.user.role !== 'publisher') return res.redirect(homeFor(req.user));
   next();
 }
 
@@ -197,7 +204,7 @@ async function userSites(userId) {
 /* ---------- public ---------- */
 
 app.get('/', (req, res) => {
-  if (req.user) return res.redirect(req.user.role === 'admin' ? '/admin' : '/dashboard');
+  if (req.user && req.user.role !== 'publisher') return res.redirect(homeFor(req.user));
   res.send(V.homePage(null));
 });
 
@@ -257,7 +264,7 @@ app.post(
 );
 
 app.get('/login', (req, res) => {
-  if (req.user) return res.redirect(req.user.role === 'admin' ? '/admin' : '/dashboard');
+  if (req.user) return res.redirect(homeFor(req.user));
   res.send(V.authPage({ mode: 'login' }));
 });
 
@@ -287,7 +294,7 @@ app.post(
     }
     clearFailures(email);
     req.session.uid = u.id;
-    res.redirect(u.role === 'admin' ? '/admin' : '/dashboard');
+    res.redirect(homeFor(u));
   })
 );
 
