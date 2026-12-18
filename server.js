@@ -721,12 +721,22 @@ app.get(
       }),
       { impressions: 0, clicks: 0, cost: 0 }
     );
+    const daily = (
+      await q(
+        `SELECT d.day::text AS day, COALESCE(SUM(d.cost_piastres),0)::bigint AS cost
+         FROM campaign_daily d JOIN campaigns c ON c.id = d.campaign_id
+         WHERE c.user_id = $1 AND d.day >= CURRENT_DATE - 13 GROUP BY d.day`,
+        [req.user.id]
+      )
+    ).rows;
+    const dayMap = new Map(daily.map((r) => [r.day, Number(r.cost)]));
     const days = [];
     for (let i = 13; i >= 0; i--) {
       const d = new Date();
       d.setUTCHours(12, 0, 0, 0);
       d.setUTCDate(d.getUTCDate() - i);
-      days.push({ day: d.toISOString().slice(0, 10), cost_piastres: 0 });
+      const key = d.toISOString().slice(0, 10);
+      days.push({ day: key, cost_piastres: dayMap.get(key) || 0 });
     }
     res.send(A.advertiserDashboardPage({ user: req.user, campaigns, totals, days }));
   })
