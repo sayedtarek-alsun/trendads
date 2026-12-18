@@ -21,6 +21,19 @@ function egp(piastres) {
   return new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(v) + ' ج.م';
 }
 
+function fmtDate(v) {
+  const d = new Date(v);
+  if (isNaN(d.getTime())) return '';
+  const p = (n) => String(n).padStart(2, '0');
+  return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}`;
+}
+
+function fmtDayShort(dayStr) {
+  const s = String(dayStr || '');
+  if (s.length >= 10) return s.slice(8, 10) + '/' + s.slice(5, 7);
+  return s;
+}
+
 function logoMark(size) {
   const s = size || 34;
   return `<svg class="mark" width="${s}" height="${s}" viewBox="0 0 48 48" aria-hidden="true" focusable="false">
@@ -381,7 +394,7 @@ function chart(days) {
   const bars = days
     .map((d) => {
       const h = Math.round((Number(d.revenue_piastres || 0) / max) * 100);
-      const label = new Date(d.day).toLocaleDateString('ar-EG', { day: '2-digit', month: '2-digit' });
+      const label = fmtDayShort(d.day);
       return `<div class="bar-col" title="${label}: ${egp(d.revenue_piastres)}">
         <div class="bar-track"><div class="bar-fill" style="height:${Math.max(h, 2)}%"></div></div>
         <span class="bar-label">${label}</span>
@@ -487,7 +500,7 @@ function sitesPage({ user, sites, error, ok }) {
     ? sites
         .map(
           (s) => `<tr>
-      <td><strong dir="ltr">${esc(s.domain)}</strong><div class="muted small">${new Date(s.created_at).toLocaleDateString('ar-EG')}</div></td>
+      <td><strong dir="ltr">${esc(s.domain)}</strong><div class="muted small">${fmtDate(s.created_at)}</div></td>
       <td>${badge(s.status)}</td>
       <td>${num(s.impressions)}</td>
       <td>${num(s.clicks)}</td>
@@ -589,7 +602,7 @@ function earningsPage({ user, sites, rows, totals, days }) {
       <tbody>${rows
         .map(
           (r) => `<tr>
-        <td>${new Date(r.day).toLocaleDateString('ar-EG')}</td>
+        <td>${fmtDate(r.day)}</td>
         <td dir="ltr">${esc(r.domain)}</td>
         <td>${num(r.impressions)}</td>
         <td>${num(r.clicks)}</td>
@@ -622,7 +635,7 @@ function withdrawPage({ user, balance, history, error, ok }) {
     ? history
         .map(
           (w) => `<tr>
-        <td>${new Date(w.created_at).toLocaleDateString('ar-EG')}</td>
+        <td>${fmtDate(w.created_at)}</td>
         <td>${egp(w.amount_piastres)}</td>
         <td>${esc(methodLabel(w.method))}</td>
         <td dir="ltr">${esc(w.account)}</td>
